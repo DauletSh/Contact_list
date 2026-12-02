@@ -1,0 +1,220 @@
+FILE_PATH = "/Users/dsh/Project_python/my_first_project/users.txt"
+
+
+def load_users():
+    users = []
+    
+    try:
+        with open(FILE_PATH, "r", encoding="utf-8") as file:
+           for line in file:
+               part = line.split(",")
+               name = part[0].split(":")[1].strip()
+               age = int(part[1].split(":")[1].strip())
+               users.append({"name":name, "age": age})
+
+    except FileNotFoundError:
+        pass
+
+    return users
+
+
+def save_users(users):
+    lines = [f"Имя: {user['name']}, Возраст: {user['age']}\n" for user in users]
+
+    with open(FILE_PATH, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
+
+def add_user(name, age):
+    name = name.strip()
+    if name == "":
+        raise ValueError("Имя не может быть пустым")
+
+    if age < 1 or age > 120:
+        raise ValueError("Возраст должен быть от 1 до 120")
+
+    if find_user(name):
+        raise ValueError("Пользователь с таким именем уже существует")
+
+    users = load_users()
+    users.append({"name": name, "age": age})
+    save_users(users)
+
+
+def read_users():
+
+    users = load_users()
+    if not users:
+        print("Список пуст")
+        return
+    for user in users:
+        print(f"Имя: {user['name']}, Возраст: {user['age']}")
+
+
+def find_user(name):
+    name = name.strip()
+    if name == "":
+        return None
+  
+    for user in load_users():
+        if user["name"] == name:
+            return user           
+    return None 
+
+
+def delete_user(name):
+    name = name.strip()
+    if name =="":
+        return False
+
+    users = load_users()
+    new_user = [u for u in users if u["name"] != name]
+
+    if len(new_user) == len(users):
+        return False
+
+    save_users(new_user)
+    return True
+
+
+def rename_user(old_name, new_name):
+    old_name = old_name.strip()
+    new_name = new_name.strip()
+    users = load_users()
+
+    if old_name == "":
+        raise ValueError("Нужно ввести имя")
+    
+    if new_name == "":
+        raise ValueError("Нужно ввести новое имя")
+
+    if find_user(new_name):
+        raise ValueError("Пользователь с таким именем уже существует")
+
+    for user in users:
+        if user["name"] == old_name:
+            user["name"] = new_name
+            save_users(users)
+            return
+  
+    raise ValueError("Такого имени нет")
+
+
+def user_age_update(name, new_age):
+    name = name.strip()
+
+    if name == "":
+        raise ValueError("Нужно ввести имя")
+    if new_age < 1 or new_age > 120:
+        raise ValueError("Возраст должен быть от 1 до 120")
+    
+    users = load_users()
+
+    for user in users:
+        if  user["name"] == name:
+            user["age"] = new_age
+            save_users(users)
+            return
+      
+    raise ValueError("Такого имени нет")
+
+def user_statistics():
+
+    users = load_users()
+
+    if not users:
+        raise ValueError("Список пуст")
+
+
+    ages = [u["age"] for u in users]
+    
+    youngest = min(users, key=lambda u :u["age"])
+    oldest = max(users, key=lambda u :u["age"])
+    average = sum(ages)/ len(ages)
+  
+    return(
+        f"Количество пользователей: {len(users)}\n"
+        f"Самый младший: {youngest['name']}, {youngest['age']} лет\n"
+        f"Самый старший: {oldest['name']}, {oldest ['age']} лет\n"
+        f"Средний возраст: {average:.1f} лет"
+        ) 
+    
+
+def main():
+    while True:
+        #Меню для выбора операции по работе со списком.
+        print(" \n")
+        print("1. Добавить пользователя")
+        print("2. Показать всех пользователей")
+        print("3. Найти пользователя")
+        print("4. Удалить пользователя")
+        print("5. Изменить возраст пользователя")
+        print("6. Изменить имя пользователя")
+        print("7. Показать статистику")
+        print("8. Выход")
+
+        choice = input("Выберите действие ").strip()
+
+        if choice == "1":
+            name = input("Введите имя: ")
+            try:
+                age = int(input("Введите возраст: "))
+                add_user(name, age)
+                print("Пользователь сохранен!")
+            except ValueError as error:
+                print(error)
+
+        elif choice == "2":
+            read_users()
+
+        elif choice == "3":
+            name = input("Введите имя пользователя: ")
+            user = find_user(name)
+            if user:
+                print(f"Имя: {user['name']}, Возраст: {user['age']}")
+            else:
+                print("Такого имени нет")
+
+        elif choice == "4":
+            name = input("Введите имя пользователя: ")
+            if delete_user(name):
+                print("Пользователь удален!")
+            else:
+                print("Такого имени нет")
+
+        elif choice == "5":
+            name = input("Введите имя пользователя: ")
+            try:
+                new_age = int(input("Введите новый возраст: "))
+                user_age_update(name, new_age)
+                print("Возраст изменен!")
+            except ValueError as error:
+                print(error)
+
+        elif choice == "6":
+            old_name = input("Введите текущее имя: ")
+            new_name = input("Введите новое имя: ")
+            try:
+                rename_user(old_name, new_name)
+                print("Контакт изменен!")
+            except ValueError as error:
+                print(error)
+
+
+        elif choice == "7":
+            try:
+                print(user_statistics())
+            except ValueError as error:
+                print(error)
+
+        elif choice == "8":
+            print("До свидания!")
+            break
+        else:
+            print("Неверный выбор!")
+
+
+if __name__ == "__main__":
+     main()
+    
+
